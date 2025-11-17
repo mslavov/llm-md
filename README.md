@@ -33,6 +33,63 @@ console.log(markdown);
 // - **active**: true
 ```
 
+## CLI Usage
+
+llm-md can be used from the command line to convert JSON files or stdin input to Markdown.
+
+### Installation
+
+```bash
+# Install globally for CLI usage
+npm install -g llm-md
+```
+
+### Basic Usage
+
+```bash
+# Convert from file to stdout
+llm-md input.json
+
+# Pipe JSON through llm-md
+cat data.json | llm-md
+
+# Save output to file
+llm-md input.json -o output.md
+llm-md input.json > output.md
+
+# Pipe with redirection
+cat api-response.json | llm-md > formatted.md
+```
+
+### CLI Options
+
+```bash
+Options:
+  -o, --output <file>    Write output to file (default: stdout)
+  --verbose              Include metadata about conversion strategy
+  --strategy <name>      Force specific strategy (table, yaml-block, key-value,
+                         nested-headers, numbered-list)
+  --max-depth <n>        Set maximum depth for analysis (default: 10)
+  -h, --help             Show help message
+  -v, --version          Show version number
+```
+
+### CLI Examples
+
+```bash
+# Show conversion metadata
+llm-md data.json --verbose
+
+# Force table format
+llm-md users.json --strategy table
+
+# Limit depth for deep structures
+llm-md config.json --max-depth 15
+
+# Combine options
+llm-md api-data.json --strategy yaml-block --verbose -o output.md
+```
+
 ## Features
 
 - 🎯 **Automatic Detection**: Analyzes JSON structure and picks optimal format
