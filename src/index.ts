@@ -8,7 +8,7 @@ import { Analyzer } from './analyzer';
 import { TableConverter } from './converters/table';
 import { KeyValueConverter } from './converters/keyvalue';
 import { YAMLConverter } from './converters/yaml';
-import { HeadersConverter } from './converters/headers';
+import { HybridConverter } from './converters/hybrid';
 import { ListConverter } from './converters/list';
 import { estimateTokens } from './utils';
 
@@ -57,15 +57,11 @@ export function convertVerbose(
     case 'yaml-block':
       markdown = new YAMLConverter().convert(data, options);
       break;
-    case 'nested-headers':
-      markdown = new HeadersConverter().convert(data, options);
+    case 'hybrid':
+      markdown = new HybridConverter().convert(data, options);
       break;
     case 'numbered-list':
       markdown = new ListConverter().convert(data, options);
-      break;
-    case 'hybrid':
-      // Hybrid strategy - use nested headers as fallback
-      markdown = new HeadersConverter().convert(data, options);
       break;
     default:
       // Fallback to key-value for unknown strategies

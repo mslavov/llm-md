@@ -1,7 +1,7 @@
 import { TableConverter } from '../../src/converters/table';
 import { KeyValueConverter } from '../../src/converters/keyvalue';
 import { YAMLConverter } from '../../src/converters/yaml';
-import { HeadersConverter } from '../../src/converters/headers';
+import { HybridConverter } from '../../src/converters/hybrid';
 import { ListConverter } from '../../src/converters/list';
 
 describe('TableConverter', () => {
@@ -170,14 +170,14 @@ describe('YAMLConverter', () => {
   });
 });
 
-describe('HeadersConverter', () => {
-  let converter: HeadersConverter;
+describe('HybridConverter', () => {
+  let converter: HybridConverter;
 
   beforeEach(() => {
-    converter = new HeadersConverter();
+    converter = new HybridConverter();
   });
 
-  it('should convert object to headers', () => {
+  it('should convert object to headers with code blocks', () => {
     const data = {
       project: {
         name: 'llm-md',
@@ -189,17 +189,16 @@ describe('HeadersConverter', () => {
     };
     const result = converter.convert(data);
     expect(result).toContain('## project');
-    expect(result).toContain('- **name**: llm-md');
-    expect(result).toContain('- **version**: 1.0.0');
+    expect(result).toContain('name: llm-md'); // In code block
+    expect(result).toContain('version: 1.0.0'); // In code block
     expect(result).toContain('## author');
-    expect(result).toContain('- **name**: Dev Team');
+    expect(result).toContain('name: Dev Team'); // In code block
   });
 
   it('should handle arrays', () => {
     const data = { items: [1, 2, 3] };
     const result = converter.convert(data);
-    expect(result).toContain('## items');
-    expect(result).toContain('`[1,2,3]`');
+    expect(result).toContain('items: [1,2,3]'); // Array in code block
   });
 
   it('should handle arrays of objects', () => {
@@ -210,8 +209,8 @@ describe('HeadersConverter', () => {
       ],
     };
     const result = converter.convert(data);
-    expect(result).toContain('## users');
-    expect(result).toContain('- **name**: Alice');
+    expect(result).toContain('## users'); // Array of objects gets header
+    expect(result).toContain('- **name**: Alice'); // Objects shown as key-value lists
     expect(result).toContain('- **age**: 30');
     expect(result).toContain('- **name**: Bob');
   });
@@ -219,14 +218,82 @@ describe('HeadersConverter', () => {
   it('should handle null values', () => {
     const data = { value: null };
     const result = converter.convert(data);
-    expect(result).toContain('`null`');
+    expect(result).toContain('value: null'); // Null in code block
   });
 
-  it('should limit header levels to h6', () => {
+  it('should start with code block for simple properties', () => {
     const data = { key: 'value' };
     const result = converter.convert(data);
-    // Should start at h2 (##)
-    expect(result).toMatch(/^##\s/);
+    // Should output in code block
+    expect(result).toContain('key: value');
+  });
+
+  it('should use YAML blocks for deeply nested objects (hybrid mode)', () => {
+    const data = {
+      config: {
+        database: {
+          connection: {
+            pool: {
+              settings: {
+                threads: {
+                  min: 2,
+                  max: 10,
+                },
+              },
+            },
+          },
+        },
+      },
+    };
+    const result = converter.convert(data);
+    expect(result).toContain('## config');
+    expect(result).toContain('### database');
+    expect(result).toContain('#### connection');
+    expect(result).toContain('##### pool');
+    expect(result).toContain('###### settings');
+    expect(result).toContain('```yaml');
+    expect(result).toContain('threads:');
+    expect(result).toContain('  min: 2');
+  });
+
+  it('should use headers with code blocks for shallow nested objects', () => {
+    const data = {
+      user: {
+        name: 'Alice',
+        email: 'alice@example.com',
+      },
+    };
+    const result = converter.convert(data);
+    expect(result).toContain('## user'); // Header for nested object
+    expect(result).toContain('name: Alice'); // Properties in code block
+    expect(result).toContain('email: alice@example.com');
+    expect(result).not.toContain('```yaml'); // Not deep enough for YAML
+  });
+
+  it('should respect custom maxHeaderDepth option', () => {
+    const data = {
+      shallow: {
+        level1: {
+          level2: 'value',
+        },
+      },
+    };
+    // With maxHeaderDepth=1, should use YAML for depth > 1
+    const result = converter.convert(data, { maxHeaderDepth: 1 });
+    expect(result).toContain('## shallow');
+    expect(result).toContain('```yaml');
+  });
+
+  it('should handle circular references in nested objects', () => {
+    const data: any = {
+      parent: {
+        child: {},
+      },
+    };
+    data.parent.child.parent = data.parent; // Create circular reference
+    const result = converter.convert(data);
+    expect(result).toContain('## parent');
+    expect(result).toContain('[Circular Reference]');
   });
 });
 

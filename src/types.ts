@@ -24,9 +24,8 @@ export type Strategy =
   | 'table'           // Markdown table for uniform arrays
   | 'key-value'       // Key-value list for simple objects
   | 'yaml-block'      // YAML code block for deep nesting
-  | 'nested-headers'  // Hierarchical headers for medium depth
-  | 'numbered-list'   // Numbered list for mixed arrays
-  | 'hybrid';         // Combination of strategies
+  | 'hybrid'          // Hybrid: headers + code blocks + YAML for medium depth
+  | 'numbered-list';  // Numbered list for mixed arrays
 
 /**
  * Result of analyzing JSON structure
@@ -65,6 +64,8 @@ export interface ConversionOptions {
   yamlThreshold?: number;
   /** Minimum key similarity for table conversion (default: 0.8) */
   tableSimilarityThreshold?: number;
+  /** Maximum depth for header nesting before switching to YAML blocks (default: 5) */
+  maxHeaderDepth?: number;
 }
 
 /**

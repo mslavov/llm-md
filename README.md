@@ -68,7 +68,7 @@ Options:
   -o, --output <file>    Write output to file (default: stdout)
   --verbose              Include metadata about conversion strategy
   --strategy <name>      Force specific strategy (table, yaml-block, key-value,
-                         nested-headers, numbered-list)
+                         hybrid, numbered-list)
   --max-depth <n>        Set maximum depth for analysis (default: 10)
   -h, --help             Show help message
   -v, --version          Show version number
@@ -147,9 +147,9 @@ Output:
 - **active**: true
 ```
 
-### 3. YAML Block (Deep Nesting)
+### 3. YAML Block (Very Deep Nesting)
 
-**When:** Objects with depth > 3
+**When:** Objects with depth > 15
 
 ```typescript
 const config = {
@@ -179,9 +179,9 @@ app:
 ```
 ````
 
-### 4. Nested Headers (Medium Depth)
+### 4. Hybrid Strategy (Medium Depth)
 
-**When:** Objects with depth 1-3 and multiple sections
+**When:** Objects with depth 2-15 and multiple sections, or >10 keys
 
 ```typescript
 const project = {
@@ -323,9 +323,8 @@ type Strategy =
   | 'table'
   | 'key-value'
   | 'yaml-block'
-  | 'nested-headers'
-  | 'numbered-list'
-  | 'hybrid';
+  | 'hybrid'
+  | 'numbered-list';
 
 interface ConversionResult {
   markdown: string;

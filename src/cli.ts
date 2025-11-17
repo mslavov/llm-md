@@ -20,7 +20,7 @@ Options:
   -o, --output <file>    Write output to file (default: stdout)
   --verbose              Include metadata about conversion strategy
   --strategy <name>      Force specific strategy (table, yaml-block, key-value,
-                         nested-headers, numbered-list)
+                         hybrid, numbered-list)
   --max-depth <n>        Set maximum depth for analysis (default: 10)
   -h, --help             Show this help message
   -v, --version          Show version number
@@ -122,7 +122,7 @@ function buildOptions(args: CLIArgs): ConversionOptions {
   }
 
   if (args.strategy) {
-    const validStrategies = ['table', 'yaml-block', 'key-value', 'nested-headers', 'numbered-list'];
+    const validStrategies = ['table', 'yaml-block', 'key-value', 'hybrid', 'numbered-list'];
     if (!validStrategies.includes(args.strategy)) {
       throw new Error(`Invalid strategy '${args.strategy}'. Must be one of: ${validStrategies.join(', ')}`);
     }

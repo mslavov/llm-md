@@ -117,6 +117,7 @@ export class Analyzer {
 
   /**
    * Analyze an object to determine conversion strategy
+   * Hybrid strategy uses headers + code blocks + YAML for medium-depth objects
    * @param obj Object to analyze
    * @param options Conversion options
    * @returns Analysis result
@@ -126,19 +127,10 @@ export class Analyzer {
     options?: ConversionOptions
   ): AnalysisResult {
     const maxDepthLimit = options?.maxDepth ?? 10;
-    const yamlThreshold = options?.yamlThreshold ?? 3;
+    const yamlThreshold = options?.yamlThreshold ?? 15; // Increased to 15 for better hybrid mode usage
 
     const depth = getMaxDepth(obj, 0, maxDepthLimit);
     const keyCount = Object.keys(obj).length;
-
-    // Deep nesting → YAML block
-    if (depth > yamlThreshold) {
-      return {
-        strategy: 'yaml-block',
-        depth,
-        uniformity: 0.5,
-      };
-    }
 
     // Simple, shallow object with few keys → Key-value list
     if (depth <= 1 && keyCount <= 10) {
@@ -149,10 +141,22 @@ export class Analyzer {
       };
     }
 
-    // Object with nesting or multiple sections → Nested headers
-    if (depth >= 1 || keyCount > 10) {
+    // Very deep nesting (>15) → Pure YAML block
+    // Only use pure YAML for extremely complex structures
+    if (depth > yamlThreshold) {
       return {
-        strategy: 'nested-headers',
+        strategy: 'yaml-block',
+        depth,
+        uniformity: 0.5,
+      };
+    }
+
+    // Medium to deep (2-15) or complex structure → Hybrid strategy
+    // HybridConverter uses headers + code blocks + YAML for deeply nested sub-objects
+    // This provides better navigation with headers at top level
+    if (depth >= 2 || keyCount > 10) {
+      return {
+        strategy: 'hybrid',
         depth,
         uniformity: 0.7,
       };

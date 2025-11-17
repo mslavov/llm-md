@@ -21,11 +21,40 @@ describe('Integration Tests', () => {
       expect(result).toContain('- **active**: true');
     });
 
-    it('should convert deep nesting to YAML', () => {
+    it('should convert very deep nesting to pure YAML (depth > 6)', () => {
+      const data = {
+        l1: {
+          l2: {
+            l3: {
+              l4: {
+                l5: {
+                  l6: {
+                    l7: 'very deep',
+                  },
+                },
+              },
+            },
+          },
+        },
+      };
+      const result = convert(data);
+      expect(result).toContain('```yaml');
+      expect(result).toContain('l7: very deep');
+    });
+
+    it('should convert medium-deep nesting to hybrid headers+YAML (depth > 5)', () => {
       const data = {
         app: {
           settings: {
-            theme: 'dark',
+            theme: {
+              colors: {
+                palette: {
+                  primary: {
+                    main: 'dark',
+                  },
+                },
+              },
+            },
             features: {
               chat: true,
               video: false,
@@ -34,9 +63,16 @@ describe('Integration Tests', () => {
         },
       };
       const result = convert(data);
-      expect(result).toContain('```yaml');
-      expect(result).toContain('theme: dark');
-      expect(result).toContain('chat: true');
+      expect(result).toContain('## app'); // Top level uses headers
+      expect(result).toContain('### settings');
+      expect(result).toContain('#### theme');
+      expect(result).toContain('##### colors');
+      expect(result).toContain('###### palette');
+      expect(result).toContain('```yaml'); // Deep nested uses YAML
+      expect(result).toContain('main: dark');
+      expect(result).toContain('#### features'); // Features is at depth 3
+      expect(result).toContain('chat: true'); // In code block, not as header
+      expect(result).toContain('video: false');
     });
 
     it('should convert mixed array to numbered list', () => {
@@ -48,7 +84,7 @@ describe('Integration Tests', () => {
       expect(result).toContain('4. `null`');
     });
 
-    it('should convert medium-depth object to nested headers', () => {
+    it('should convert medium-depth object to nested headers with code blocks', () => {
       const data = {
         project: {
           name: 'llm-md',
@@ -61,9 +97,11 @@ describe('Integration Tests', () => {
       };
       const result = convert(data);
       expect(result).toContain('## project');
+      expect(result).toContain('name: llm-md'); // In code block
+      expect(result).toContain('version: 1.0.0'); // In code block
       expect(result).toContain('## author');
-      expect(result).toContain('- **name**: llm-md');
-      expect(result).toContain('- **email**: dev@example.com');
+      expect(result).toContain('name: Dev Team'); // In code block
+      expect(result).toContain('email: dev@example.com'); // In code block
     });
   });
 
@@ -106,12 +144,21 @@ describe('Integration Tests', () => {
       expect(analysis.strategy).toBe('key-value');
     });
 
-    it('should detect yaml-block strategy for deep nesting', () => {
+    it('should detect yaml-block strategy for very deep nesting (depth > 15)', () => {
       const data = {
-        l1: { l2: { l3: { l4: 'deep' } } },
+        l1: { l2: { l3: { l4: { l5: { l6: { l7: { l8: { l9: { l10: { l11: { l12: { l13: { l14: { l15: { l16: 'extremely deep' } } } } } } } } } } } } } } },
+      };
+      const analysis = analyze(data, { maxDepth: 20 }); // Need to allow deeper analysis
+      expect(analysis.strategy).toBe('yaml-block');
+      expect(analysis.depth).toBeGreaterThan(15);
+    });
+
+    it('should detect hybrid strategy for medium-deep nesting (depth 2-15)', () => {
+      const data = {
+        l1: { l2: { l3: { l4: { l5: { l6: { l7: 'deep but uses hybrid mode' } } } } } },
       };
       const analysis = analyze(data);
-      expect(analysis.strategy).toBe('yaml-block');
+      expect(analysis.strategy).toBe('hybrid');
     });
 
     it('should detect numbered-list strategy for mixed arrays', () => {
@@ -120,13 +167,13 @@ describe('Integration Tests', () => {
       expect(analysis.strategy).toBe('numbered-list');
     });
 
-    it('should detect nested-headers strategy for medium depth', () => {
+    it('should detect hybrid strategy for medium depth', () => {
       const data = {
         section1: { key: 'value' },
         section2: { key: 'value' },
       };
       const analysis = analyze(data);
-      expect(analysis.strategy).toBe('nested-headers');
+      expect(analysis.strategy).toBe('hybrid');
     });
   });
 
@@ -223,9 +270,12 @@ describe('Integration Tests', () => {
         },
       };
       const result = convert(data);
-      expect(result).toContain('## name');
-      expect(result).toContain('llm-md');
-      expect(result).toContain('## owner');
+      expect(result).toContain('name: llm-md'); // Simple props in code block
+      expect(result).toContain('description: Convert JSON to Markdown for LLMs');
+      expect(result).toContain('stars: 100');
+      expect(result).toContain('language: TypeScript');
+      expect(result).toContain('## owner'); // Nested object gets header
+      expect(result).toContain('name: Developer'); // Owner props in code block
     });
 
     it('should convert API response with users list', () => {

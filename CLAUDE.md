@@ -45,9 +45,13 @@ The library uses a two-phase conversion process:
 These thresholds are research-backed and critical to maintain:
 
 - **Table Strategy**: Triggered when arrays have >80% key similarity (`tableSimilarityThreshold`), ≤15 columns (`maxTableColumns`), and ≥2 items
-- **YAML Block Strategy**: Triggered when object depth >3 (`yamlThreshold`)
+- **YAML Block Strategy**: Triggered when object depth >15 (`yamlThreshold`, increased from 3 to support hybrid mode)
 - **Key-Value Strategy**: Triggered when object depth ≤1 and ≤10 keys
-- **Nested Headers Strategy**: Triggered when object depth is 1-3 OR >10 keys
+- **Hybrid Strategy**: Triggered when object depth is 2-15 OR >10 keys
+  - Uses Markdown headers for top-level structure
+  - Automatically transitions to YAML blocks for deeply nested sub-objects (depth > `maxHeaderDepth`, default 5)
+  - Provides best of both worlds: navigation via headers + clean YAML for complexity
+  - This is now the preferred strategy for most complex JSON structures
 - **Numbered List Strategy**: Fallback for mixed-type arrays or non-uniform data
 
 ### Converter Architecture
@@ -60,22 +64,21 @@ interface Converter {
 }
 ```
 
-**Converters are stateless except `KeyValueConverter`** which maintains a `WeakSet` for circular reference detection. When adding features to converters:
+**Converters are stateless except `KeyValueConverter` and `HybridConverter`** which maintain a `WeakSet` for circular reference detection. When adding features to converters:
 
 - **TableConverter**: Handles cell formatting (booleans as ✓/✗, null as \`null\`, objects as JSON strings), pipe escaping
 - **KeyValueConverter**: Handles circular references with `WeakSet`, recursive nesting with indentation
 - **YAMLConverter**: Wraps js-yaml with fallback to JSON on error
-- **HeadersConverter**: Limits headers to h6 (##-######), handles arrays of objects specially
+- **HybridConverter (HYBRID)**: Limits headers to h6 (##-######), handles arrays of objects specially, **NOW USES YAML blocks for deeply nested sub-objects** (depth > `maxHeaderDepth`). Maintains `WeakSet` for circular reference detection.
 - **ListConverter**: Wraps primitives in backticks, preserves type information (quotes strings)
 
 ### Circular Reference Handling
 
-Only `KeyValueConverter` needs circular reference detection because it recursively traverses nested objects. Other converters either:
+`KeyValueConverter` and `HybridConverter` both implement circular reference detection because they recursively traverse nested objects. Other converters either:
 - Don't recurse (TableConverter, ListConverter)
 - Delegate to js-yaml which handles it (YAMLConverter)
-- Have limited depth (HeadersConverter)
 
-The `visited` WeakSet is reset on each `convert()` call to prevent state leakage.
+The `visited` WeakSet is reset on each `convert()` call to prevent state leakage. HybridConverter specifically checks for circular references in `convertNestedObject()` before determining whether to use key-value or YAML formatting.
 
 ### Utility Functions (`src/utils.ts`)
 

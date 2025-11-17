@@ -115,7 +115,7 @@ describe('Analyzer', () => {
       expect(result.depth).toBeLessThanOrEqual(2);
     });
 
-    it('should return yaml-block for deeply nested object (depth > 3)', () => {
+    it('should return hybrid for moderately nested object (depth 4-15)', () => {
       const data = {
         level1: {
           level2: {
@@ -128,11 +128,11 @@ describe('Analyzer', () => {
         },
       };
       const result = analyzer.analyze(data);
-      expect(result.strategy).toBe('yaml-block');
-      expect(result.depth).toBeGreaterThan(3);
+      expect(result.strategy).toBe('hybrid');
+      expect(result.depth).toBe(5);
     });
 
-    it('should return nested-headers for medium depth object', () => {
+    it('should return hybrid for medium depth object', () => {
       const data = {
         project: {
           name: 'llm-md',
@@ -144,7 +144,7 @@ describe('Analyzer', () => {
         },
       };
       const result = analyzer.analyze(data);
-      expect(result.strategy).toBe('nested-headers');
+      expect(result.strategy).toBe('hybrid');
       expect(result.depth).toBeGreaterThan(0);
       expect(result.depth).toBeLessThanOrEqual(3);
     });
@@ -156,8 +156,8 @@ describe('Analyzer', () => {
         k11: 11,
       };
       const result = analyzer.analyze(data);
-      // More than 10 keys, so should be nested-headers even if depth is low
-      expect(result.strategy).toBe('nested-headers');
+      // More than 10 keys, so should be hybrid even if depth is low
+      expect(result.strategy).toBe('hybrid');
     });
   });
 
