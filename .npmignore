@@ -1,0 +1,33 @@
+# Source files
+src/
+test/
+tmp/
+
+# Configuration
+tsconfig.json
+jest.config.js
+.eslintrc.js
+.prettierrc
+
+# Testing
+coverage/
+*.test.ts
+*.spec.ts
+
+# IDE
+.vscode/
+.idea/
+
+# Git
+.git/
+.gitignore
+
+# CI
+.github/
+.travis.yml
+.circleci/
+
+# Development
+node_modules/
+*.log
+.DS_Store
