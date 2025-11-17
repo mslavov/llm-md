@@ -8,7 +8,7 @@ Convert JSON to Markdown optimized for LLM consumption. Automatically detects JS
 
 ## Why llm-md?
 
-Format choice significantly impacts LLM performance - up to **48% accuracy variation** and **16-60% token efficiency differences** based on [empirical research](tmp/research.md). This library implements research-backed conversion strategies that optimize for:
+Format choice significantly impacts LLM performance - up to **48% accuracy variation** and **16-60% token efficiency differences** based on [empirical research](https://claude.ai/public/artifacts/9b26cb0b-55ea-4bb5-82f6-58ae97a3a265). This library implements research-backed conversion strategies that optimize for:
 
 - **Accuracy**: Markdown achieves 16% better comprehension than JSON
 - **Efficiency**: Automatic format selection saves 16% tokens on average
@@ -455,7 +455,7 @@ MIT
 
 ## Acknowledgments
 
-Based on research analyzing LLM format comprehension across 1000+ test cases and 11 data formats. See [research documentation](tmp/research.md) for details.
+Based on research analyzing LLM format comprehension across 1000+ test cases and 11 data formats. See [research documentation](https://claude.ai/public/artifacts/9b26cb0b-55ea-4bb5-82f6-58ae97a3a265) for details.
 
 ## Related Projects
 
